@@ -1,0 +1,6 @@
+ablation,mean_loss,std_loss,n
+one_shot_w0_unseen,0.83814,0.42741,120
+iterative_k4_unseen_rev,0.57981,0.34788,120
+iterative_k4_seen_rev,0.57779,0.34714,120
+iterative_k4_unseen_norev_inf,0.72618,0.42152,120
+iterative_k4_unseen_norev_trained,0.70291,0.40628,120

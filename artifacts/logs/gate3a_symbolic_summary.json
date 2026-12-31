@@ -1,0 +1,36 @@
+{
+  "run_name": "gate3a_symbolic",
+  "mode": "symbolic",
+  "steps": 300,
+  "best_val_lk": 0.12148907128721476,
+  "final_val": {
+    "val_L": [
+      0.44507389267285663,
+      0.21600151993334293,
+      0.17284089575211206,
+      0.13965215673670173,
+      0.12148907128721476
+    ],
+    "val_drop_ratio": 0.7270361769421666,
+    "val_strict_mono_frac": 0.6666666666666666,
+    "val_mean_mono": true,
+    "val_dummy_causal_ratio_0": null,
+    "val_dummy_causal_ratio_K": null,
+    "val_family_drop": {
+      "bottleneck": 0.8113,
+      "feature_tokenizer": 0.9258,
+      "hybrid": 0.8236,
+      "mlp": 0.702,
+      "resnet": 0.7383,
+      "swiglu": 0.5461
+    },
+    "val_type_summary": {
+      "regression": {
+        "L0": 0.4451,
+        "LK": 0.1215
+      }
+    }
+  },
+  "nan_skips": 0,
+  "peak_vram_gb": 0.5268926620483398
+}

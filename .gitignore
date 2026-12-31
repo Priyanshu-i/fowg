@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+pygpu-env/
+
+# Model checkpoints & downloaded dataset caches (keep lightweight JSON/CSV/figures)
+artifacts/checkpoints/
+artifacts/openml_cache/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+
+# Compressed export bundles & archives
+*.gz
+*.zip
+*.tar
+*.tar.gz
+
+# Notebooks & logs
+.ipynb_checkpoints/
+*.log
+*.tmp
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# LaTeX build artifacts (if writing paper/ locally)
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.lof
+*.lot

@@ -1,0 +1,44 @@
+{
+  "run_name": "gate3b_scm_1k",
+  "mode": "scm",
+  "steps": 1000,
+  "best_val_lk": 0.5992630062003931,
+  "final_val": {
+    "val_L": [
+      0.8650104582309723,
+      0.692672477165858,
+      0.659794682264328,
+      0.6162065279980501,
+      0.5992630062003931
+    ],
+    "val_drop_ratio": 0.30721877348634347,
+    "val_strict_mono_frac": 0.5,
+    "val_mean_mono": true,
+    "val_dummy_causal_ratio_0": 0.06182172195480034,
+    "val_dummy_causal_ratio_K": 0.30442955137881067,
+    "val_family_drop": {
+      "bottleneck": 0.2371,
+      "feature_tokenizer": 0.4604,
+      "hybrid": 0.2174,
+      "mlp": 0.4526,
+      "resnet": 0.2959,
+      "swiglu": 0.2484
+    },
+    "val_type_summary": {
+      "binary": {
+        "L0": 0.7478,
+        "LK": 0.5465
+      },
+      "multiclass": {
+        "L0": 1.414,
+        "LK": 0.9907
+      },
+      "regression": {
+        "L0": 0.4332,
+        "LK": 0.2606
+      }
+    }
+  },
+  "nan_skips": 0,
+  "peak_vram_gb": 0.5289268493652344
+}
