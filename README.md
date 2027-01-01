@@ -158,6 +158,18 @@ Matched-step reverse-edge control at **step 300**: `gate3b_scm_1k` (`val_L4 = 0.
 
 ---
 
+### Eval 5: Scalability Analysis (Zero Retraining, `n = 150` Unseen Pairs)
+
+Computed from `eval1_scm_summary.csv`, `arch_zoo_split.json`, and `gate3b_scm_1k` validation logs via [`src/eval/scalability_analysis.py`](src/eval/scalability_analysis.py):
+
+- **Child parameter scaling (`5K–100K`):** Relative drop increases across buckets — `5K–15K` (`n=54`: `+27.86 ± 16.52%`, `L_4=0.6573`), `15K–35K` (`n=48`: `+33.02 ± 17.03%`, `L_4=0.5604`), `35K–65K` (`n=22`: `+35.53 ± 19.10%`, `L_4=0.5182`), `65K–100K` (`n=26`: `+34.60 ± 15.35%`, `L_4=0.5732`); **Spearman `ρ = +0.1846` (`p = 0.0238`)** vs. drop% (`ρ = -0.1023`, `p = 0.2127` vs. `L_4`).
+- **DAG node scaling (`8–55` nodes, `7–64` edges):** Flat refinement with zero degradation — `8–17` (`n=40`: `+31.13 ± 16.30%`), `18–24` (`n=39`: `+32.44 ± 19.98%`), `26–36` (`n=36`: `+32.62 ± 15.71%`), `37–55` (`n=35`: `+31.03 ± 16.09%`); **Spearman `ρ = +0.0199` (`p = 0.8086`)** vs. drop% (`ρ = +0.0497`, `p = 0.5459` vs. `L_4`; blocks `ρ = -0.0578`, `p = 0.4820`).
+- **Meta-training compute scaling (`step 100 → 1,000`):** Overall `val_L_4` drops `0.6942 → 0.5993` (`-13.7%`), fit by power-law **`L(s) = 0.9165 · s^(-0.0632)` (`R² = 0.9260`)** and log-linear `L(s) = 0.8713 - 0.0405 ln(s)` (`R² = 0.9176`). Per-task: regression `0.3241 → 0.2606` (`-19.6%`, `α = 0.0890`), multiclass `1.1722 → 0.9907` (`-15.5%`, `α = 0.0759`), binary `0.5863 → 0.5465` (`-6.8%`, `α = 0.0257`). Illustrative power-law extrapolation at step `5,000`: `0.5351`.
+
+![Scalability Analysis](artifacts/eval/fig5_scalability.png)
+
+---
+
 ## Reproducibility
 
 ### 1. Environment Setup
@@ -208,9 +220,11 @@ python -u src/eval/benchmarks.py \
     --norev_ckpt artifacts/checkpoints/ablation_no_rev_300/best.pt \
     --evals scm,openml,ablations,quant \
     --seeds 5 --max_openml 20 --k_steps 4 --out_dir artifacts/eval
+# Zero-retraining scalability analysis & fig5_scalability.pdf/.png
+python -u src/eval/scalability_analysis.py
 ```
 
-All raw metrics save under `artifacts/eval/*.json` and `*.csv`, and 300-DPI PDF/PNG figures save under `artifacts/eval/figures/`.
+All raw metrics save under `artifacts/eval/*.json` and `*.csv`, Figures 1–4 (300-DPI PDF/PNG) save under `artifacts/eval/figures/`, and Figure 5 (`fig5_scalability.pdf/.png`) saves directly under `artifacts/eval/`.
 
 ---
 
@@ -233,15 +247,20 @@ fowg/
 │   │   ├── forward_updater.py   # Reverse-edge MP + meta-learned DFA / LMS updater
 │   │   └── creator.py           # Top-level CreatorModel + CUDA Graph infer_weights()
 │   └── eval/
-│       ├── benchmarks.py        # Eval 1–4 + 300-DPI PDF/PNG figure generation
-│       └── export_pack.py       # Per-channel INT8 / bit-packed INT4 + gzip export
+│       ├── benchmarks.py            # Eval 1–4 + 300-DPI PDF/PNG figure generation
+│       ├── export_pack.py           # Per-channel INT8 / bit-packed INT4 + gzip export
+│       └── scalability_analysis.py  # Eval 5 zero-retraining scaling analysis + fig5
+├── paper/
+│   ├── main.tex                     # Two-column arXiv LaTeX manuscript
+│   ├── references.bib               # Verified BibTeX bibliography (15 entries)
+│   └── README_COMPILE.md            # Local & Overleaf build checklist
 ├── tests/
-│   ├── test_phase1.py           # Gate 1: SCM speed & 1,500/1,500 FX/functional_call
-│   └── test_phase2.py           # Gate 2: stability, zero-grad speed, peak VRAM < 3 GB
+│   ├── test_phase1.py               # Gate 1: SCM speed & 1,500/1,500 FX/functional_call
+│   └── test_phase2.py               # Gate 2: stability, zero-grad speed, peak VRAM < 3 GB
 └── artifacts/
-    ├── arch_zoo_split.json      # Deterministic 1,300 train / 200 test split
-    ├── logs/                    # Training logs (JSONL, CSV, summaries)
-    └── eval/                    # Benchmark JSON/CSV tables & PDF/PNG figures
+    ├── arch_zoo_split.json          # Deterministic 1,300 train / 200 test split
+    ├── logs/                        # Training logs (JSONL, CSV, summaries)
+    └── eval/                        # Benchmark JSON/CSV tables & PDF/PNG figures (1–5)
 ```
 
 ---
@@ -251,6 +270,7 @@ fowg/
 - **Zero-shot regression gap:** On the 3 OpenML regression datasets (`yacht-hydrodynamics`, `autoMpg`, `cpu_small`), RMSE (`0.629`) lags behind 200-epoch Adam (`0.180`) and `HistGradientBoosting` (`0.207`), unlike classification where ROC-AUC (`0.858`) is close to Adam (`0.889`) and HistGB (`0.878`). Longer meta-training (`5K–10K` steps) and regression-balanced task sampling are natural next steps.
 - **Dummy-column residual floor:** `W_0` strongly suppresses dummy columns (`0.040×`), while additive DFA updates introduce a small residual floor (`0.297×` at `t=4`). Gating DFA updates with the initial `feat_col_gate` mask is a promising fix.
 - **Eager vs. CUDA Graph latency:** Standalone CUDA Graph replay runs in `11.99–14.39 ms` (`7.26 ms` pure GPU kernel time), whereas OpenML per-dataset timings (`~65 ms`) include BF16 sync/clone overhead and Windows eager Python launch latency is substantially higher without graphs.
+- **Untested scaling boundaries:** Two regimes remain untested beyond our 4 GB VRAM setup: (i) the `O(F²)` Set-Attention cost inside `TaskContextEncoder` for high-dimensional inputs (`F ≫ 50`), and (ii) 4-step meta-learned DFA credit assignment on very deep (`50+`-layer) or multi-million-parameter child networks.
 - **Baseline scope:** `XGBoost` and `LightGBM` were not installed in the test environment; `benchmarks.py` supports them automatically when installed and currently compares against `sklearn`'s `HistGradientBoosting`.
 
 ---

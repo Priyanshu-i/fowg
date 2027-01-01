@@ -21,6 +21,7 @@ ENV/
 pygpu-env/
 
 # Model checkpoints & downloaded dataset caches (keep lightweight JSON/CSV/figures)
+paper/
 artifacts/checkpoints/
 artifacts/openml_cache/
 *.pt
