@@ -166,7 +166,7 @@ Computed from `eval1_scm_summary.csv`, `arch_zoo_split.json`, and `gate3b_scm_1k
 - **DAG node scaling (`8–55` nodes, `7–64` edges):** Flat refinement with zero degradation — `8–17` (`n=40`: `+31.13 ± 16.30%`), `18–24` (`n=39`: `+32.44 ± 19.98%`), `26–36` (`n=36`: `+32.62 ± 15.71%`), `37–55` (`n=35`: `+31.03 ± 16.09%`); **Spearman `ρ = +0.0199` (`p = 0.8086`)** vs. drop% (`ρ = +0.0497`, `p = 0.5459` vs. `L_4`; blocks `ρ = -0.0578`, `p = 0.4820`).
 - **Meta-training compute scaling (`step 100 → 1,000`):** Overall `val_L_4` drops `0.6942 → 0.5993` (`-13.7%`), fit by power-law **`L(s) = 0.9165 · s^(-0.0632)` (`R² = 0.9260`)** and log-linear `L(s) = 0.8713 - 0.0405 ln(s)` (`R² = 0.9176`). Per-task: regression `0.3241 → 0.2606` (`-19.6%`, `α = 0.0890`), multiclass `1.1722 → 0.9907` (`-15.5%`, `α = 0.0759`), binary `0.5863 → 0.5465` (`-6.8%`, `α = 0.0257`). Illustrative power-law extrapolation at step `5,000`: `0.5351`.
 
-![Scalability Analysis](artifacts/eval/fig5_scalability.png)
+![Scalability Analysis](artifacts/eval/figures/fig5_scalability.png)
 
 ---
 
